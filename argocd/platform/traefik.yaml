@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: traefik
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://traefik.github.io/charts   # a Helm repo, not Git
+    chart: traefik
+    targetRevision: <CHART_VERSION>
+    helm:
+      valuesObject:                     # same as a values.yaml file
+        service:
+          type: NodePort
+        ports:
+          web:
+            nodePort: 30080             # matches the kind port mapping
+        providers:
+          kubernetesIngress:
+            publishedService:
+              enabled: false
+        additionalArguments:
+          # write an address into the Ingress status, so ArgoCD marks it Healthy
+          - --providers.kubernetesingress.ingressendpoint.ip=127.0.0.1
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: traefik
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
