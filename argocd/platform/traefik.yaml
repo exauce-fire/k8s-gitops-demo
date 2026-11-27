@@ -11,18 +11,18 @@ spec:
     targetRevision: v43.0.0
     helm:
       valuesObject:                     # same as a values.yaml file
-        service:
-          type: NodePort
-        ports:
-          web:
-            nodePort: 30080             # matches the kind port mapping
-        providers:
-          kubernetesIngress:
-            publishedService:
-              enabled: false
-        additionalArguments:
-          # write an address into the Ingress status, so ArgoCD marks it Healthy
-          - --providers.kubernetesingress.ingressendpoint.ip=127.0.0.1
+         service:
+          spec:
+            type: NodePort          # ← was service.type
+          ports:
+            web:
+              nodePort: 30080
+          providers:
+            kubernetesIngress:
+              publishedService:
+                enabled: false
+              ingressEndpoint:
+                ip: 127.0.0.1
   destination:
     server: https://kubernetes.default.svc
     namespace: traefik
