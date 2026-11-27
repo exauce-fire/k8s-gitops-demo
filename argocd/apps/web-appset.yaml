@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: web
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/exauce-fire/k8s-gitops-demo.git
+        revision: main
+        directories:
+          - path: apps/web/overlays/*      # one Application per folder: dev, prod…
+  template:
+    metadata:
+      name: 'web-{{.path.basename}}'       # → web-dev, web-prod
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/exauce-fire/k8s-gitops-demo.git
+        targetRevision: main
+        path: '{{.path.path}}'             # → apps/web/overlays/dev
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'web-{{.path.basename}}'
+      syncPolicy:
+        automated: { prune: true, selfHeal: true }
+        syncOptions: [CreateNamespace=true]
