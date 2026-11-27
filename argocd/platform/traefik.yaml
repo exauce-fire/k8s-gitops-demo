@@ -6,26 +6,29 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://traefik.github.io/charts   # a Helm repo, not Git
+    repoURL: https://traefik.github.io/charts
     chart: traefik
-    targetRevision: v43.0.0
+    targetRevision: 43.0.0
     helm:
-      valuesObject:                     # same as a values.yaml file
-         service:
+      valuesObject:
+        service:
           spec:
-            type: NodePort          # ← was service.type
-          ports:
-            web:
-              nodePort: 30080
-          providers:
-            kubernetesIngress:
-              publishedService:
-                enabled: false
-              ingressEndpoint:
-                ip: 127.0.0.1
+            type: NodePort
+        ports:
+          web:
+            nodePort: 30080
+        providers:
+          kubernetesIngress:
+            publishedService:
+              enabled: false
+            ingressEndpoint:
+              ip: 127.0.0.1
   destination:
     server: https://kubernetes.default.svc
     namespace: traefik
   syncPolicy:
-    automated: { prune: true, selfHeal: true }
-    syncOptions: [CreateNamespace=true]
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
